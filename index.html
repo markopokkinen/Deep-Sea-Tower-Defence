@@ -34,6 +34,7 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 #menutext.told{color:var(--gold)}
 .full.short h1{font-size:clamp(30px,5.5vw,46px)}
 #menutext{color:var(--dim);font-size:15px;margin-top:2px}
+#version{position:absolute;right:var(--r);bottom:var(--b);color:var(--dim);font-size:15px}
 #items{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;list-style:none;padding:0 0 var(--b);width:100%;max-width:1100px;margin:0 auto;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-content:start}
 .short #items{flex:none;max-height:75%;padding-bottom:4px}
 #items li{display:flex;align-items:center;gap:10px;background:#0b3450;border-radius:14px;padding:8px 10px 8px 12px}
@@ -60,9 +61,10 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 <section id="menu" hidden>
   <header><div><h1 id="title"></h1><p id="menutext"></p></div><button class="quiet" id="close"></button></header>
   <ul id="items"></ul>
+  <p id="version"></p>
 </section>
 <div id="load">Deep Sea Tower Defence<progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=0.2.0"></script>
 </body>
 </html>

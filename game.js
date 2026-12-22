@@ -170,11 +170,11 @@ function menu() {
   const text = Host.Menu(), box = $('menu');
   box.hidden = !text; $('hud').hidden = !!text && !/^(build|tower)\t/.test(text);
   if (!text) { menuId = ''; return; }
-  const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close] = head, list = $('items');
+  const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
   const side = id === 'build' || id === 'tower', scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
   box.className = (side ? 'side' : id === 'main' ? 'full title' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'difficulty', 'end'].includes(id) ? ' short' : '');
-  set($('title'), title); menuNote = note; $('close').hidden = !closable; set($('close'), close);
+  set($('title'), title); set($('version'), footer); menuNote = note; $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
