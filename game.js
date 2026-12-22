@@ -231,7 +231,7 @@ function menu() {
     }
     if (!button) return li;
     const end = document.createElement(done ? 'span' : 'button'); end.textContent = button;
-    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|play|resume|next|levels)/.test(key)) end.className = 'quiet'; }
+    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|opentower|openmod|play|resume|next|levels)/.test(key)) end.className = 'quiet'; }
     li.append(end);
     return li;
   }));
