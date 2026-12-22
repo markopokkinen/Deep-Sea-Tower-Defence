@@ -16,6 +16,8 @@ let saved = '';
 try { saved = localStorage.getItem(KEY) || ''; } catch { }
 const english = !/^fi/i.test(navigator.language);
 const ptr = Host.Init(saved || (english ? 'en' : ''), Math.random() * 1e9 | 0);
+const today = () => Host.Today(Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5) - 18262); // päiviä vuodesta 2020 paikallista aikaa
+today(); addEventListener('focus', today); addEventListener('pointerdown', today, true);
 const [pPos, pCol, pUv, pViews, pBiome, MAXQ] = ptr;
 
 // ---- Ääni: näytteet laskee C# (SoundBank.cs), tämä vain soittaa ne kuten Sounds.cs ----
@@ -199,7 +201,7 @@ function menu() {
   const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
   const side = id === 'build' || id === 'tower', scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
-  box.className = (side ? 'side' : id === 'main' ? 'full title' : id === 'setup' ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end'].includes(id) ? ' short' : '');
+  box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen]) => {
@@ -227,7 +229,7 @@ function menu() {
     }
     if (!button) return li;
     const end = document.createElement(done ? 'span' : 'button'); end.textContent = button;
-    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(build|levelup|install|buytower|buymod|play|resume|levels)/.test(key)) end.className = 'quiet'; }
+    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|play|resume|levels)/.test(key)) end.className = 'quiet'; }
     li.append(end);
     return li;
   }));

@@ -73,17 +73,19 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 .title #items li.small button{min-height:48px;text-align:center;font-size:17px;padding:12px 8px 9px}
 .title #hero{display:block;grid-area:hero;position:static;align-self:center;justify-self:center;width:100%;height:min(88vh,780px);object-fit:contain;animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 14px 26px #02122a90)}
 @keyframes bob{50%{transform:translateY(-14px) rotate(-1.2deg)}}
-@media(orientation:landscape) and (max-height:400px){.title #menutext{display:none}.title #items{margin-top:8px}.title #items li.small button{padding-inline:4px;font-size:16px}}
+@media(orientation:landscape) and (max-height:440px){#menu.title{grid-template-columns:minmax(0,54%) minmax(0,1fr)}.title #menutext:not(.told){display:none}.title #menutext{margin:4px 0 0 6px;font-size:14px}
+.title h1{height:clamp(76px,30vh,130px)}.title #items{margin-top:8px;grid-template-columns:repeat(6,minmax(0,1fr))}.title #items li.small{grid-column:span 2}.title #items li:not(.small):not(:first-child),.title #items li:first-child:not(:has(+.small)){grid-column:span 3}.title #items li:first-child:has(+.small){grid-column:span 6}
+.title #items button{font-size:19px;padding-inline:12px}.title #items button small{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.title #items li.small button{min-height:44px;padding-inline:4px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.title #hero{animation:none}}
 @media(max-width:760px){.badge{padding-inline:9px;font-size:15px}.row button{padding-inline:11px;font-size:16px}#setup{font-size:11px}}
-@media(orientation:landscape) and (max-width:760px){.row{flex-wrap:nowrap}#wave{white-space:normal;flex-shrink:1}.row .badge:not(#wave),.row button{flex:none}}
+@media(orientation:landscape) and (max-width:1000px){.row{flex-wrap:nowrap}#wave{white-space:normal;flex-shrink:1}.row .badge:not(#wave),.row button{flex:none}}
 @media(orientation:portrait){
 .row::after{content:"";flex-basis:100%;order:1}.row #wave,.row button{order:2}.row #wave{flex:1 1 0;white-space:normal}
 #menu.title{grid-template:"logo" auto "hero" minmax(0,1fr) "note" auto "list" auto / minmax(0,1fr);align-content:stretch;padding-bottom:calc(var(--b) + 26px);background:linear-gradient(#031a35d9,#031a3560 40%,#031a35f0 72%)}
 .title h1{height:clamp(100px,30vw,220px);background-position:center}
 .title #hero{height:100%;min-height:0}
 .title #menutext{text-align:center;margin:8px 0 12px}
-.title #items{padding-left:0}}
+.title #items{padding-left:0}.title #items li.small button{font-size:15px;padding-inline:4px}}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#06263f;font-size:20px;gap:10px;padding:20px}
 </style>
 </head>
@@ -104,6 +106,6 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 </section>
 <div id="load"><img src="img/icon-192.png" alt="Deep Sea Tower Defence" width="150" height="150" style="border-radius:32px;margin:auto"><progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js?v=0.7.0"></script>
+<script type="module" src="game.js?v=0.8.0"></script>
 </body>
 </html>
