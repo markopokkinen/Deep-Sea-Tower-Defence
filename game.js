@@ -208,7 +208,7 @@ function menu() {
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
-      const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], small = !['resume', 'levels'].includes(key);
+      const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], small = !['resume', 'next', 'levels'].includes(key);
       b.dataset.id = key; b.textContent = name; b.className = first ? '' : 'quiet';
       if (!small) { detail.textContent = about; b.append(detail); }
       li.className = small ? 'small' : ''; li.append(b);
@@ -231,7 +231,7 @@ function menu() {
     }
     if (!button) return li;
     const end = document.createElement(done ? 'span' : 'button'); end.textContent = button;
-    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|play|resume|levels)/.test(key)) end.className = 'quiet'; }
+    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|play|resume|next|levels)/.test(key)) end.className = 'quiet'; }
     li.append(end);
     return li;
   }));
