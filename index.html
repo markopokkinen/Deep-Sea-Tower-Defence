@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Deep Sea Tower Defence</title>
+<meta name="claude:search" content="Pelattava vedenalainen tower defence -peli suomeksi ja englanniksi. Satunnaisesti arvotut merenpohjan kentät, 50 tornia, 30 modausta, 100 vihollista, pomot, kauppa ja neljä vaikeustasoa. Kamera katsoo viistosti ylhäältä kuten StarCraft 2:n tower defence -kentissä. Playable underwater tower defense game with random maps, bosses and a tower shop.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{--ink:#eafbff;--panel:#05213a;--gold:#ffc95c;--dim:#a9cbdc;--t:max(10px,env(safe-area-inset-top));--r:max(12px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom));--l:max(12px,env(safe-area-inset-left))}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:#06263f;color:var(--ink);font:600 16px/1.2 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;padding:var(--t) var(--r) var(--b) var(--l);pointer-events:none;display:flex;flex-direction:column}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.badge{background:#05213ad1;border-radius:12px;padding:8px 12px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#money{color:var(--gold)}#coins{color:#ffe9c9}#wave{margin-left:auto}.low{color:#ff8a70}
+#hint{align-self:center;text-align:center;text-wrap:balance;max-width:640px;margin:8px 0 auto;background:#05213ad1;border-radius:12px;padding:6px 14px 4px}#hint:empty{visibility:hidden}
+button{pointer-events:auto;font:800 17px/1 "Baloo 2",system-ui,sans-serif;color:#14283f;background:var(--gold);border:0;border-radius:14px;min-height:44px;padding:12px 18px 9px;box-shadow:0 3px 0 #b9802a;cursor:pointer;white-space:nowrap}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #b9802a}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.quiet{background:#0f4562;color:var(--ink);box-shadow:0 3px 0 #052a40}
+.row button{min-height:44px;margin-top:-4px}
+#go{align-self:flex-end;font-size:19px;min-height:52px;padding:14px 24px 11px}
+#menu{position:fixed;background:#05213af2;display:flex;flex-direction:column;gap:10px}
+#menu.side{top:0;right:0;bottom:0;width:min(390px,100%);padding:var(--t) var(--r) 0 16px}
+#menu.full{inset:0;padding:var(--t) var(--r) 0 var(--l);background:#05213ae0}
+#menu.title{background:linear-gradient(#05213a66,#05213ab0 40%,#05213ae0)}
+#menu.short{justify-content:center;padding-bottom:var(--b)}
+#menu header{display:flex;gap:12px;align-items:start;width:100%;max-width:1100px;margin:0 auto}
+#menu header div{flex:1}
+h1{font-weight:800;font-size:27px;line-height:1.1}
+#menutext.told{color:var(--gold)}
+.full.short h1{font-size:clamp(30px,5.5vw,46px)}
+#menutext{color:var(--dim);font-size:15px;margin-top:2px}
+#items{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;list-style:none;padding:0 0 var(--b);width:100%;max-width:1100px;margin:0 auto;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-content:start}
+.short #items{flex:none;max-height:75%;padding-bottom:4px}
+#items li{display:flex;align-items:center;gap:10px;background:#0b3450;border-radius:14px;padding:8px 10px 8px 12px}
+#items li>div{flex:1}
+#items b{display:block;font-weight:800;font-size:17px;line-height:1.15}
+#items small{display:block;color:var(--dim);font-size:13.5px;line-height:1.25}
+#items img,#items i{flex:none;width:54px;height:54px;border-radius:12px;background:#07263d}
+#items i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+#items button[aria-disabled=true]{background:#1d4d68;color:#a9cbdc;box-shadow:none}
+#items span{color:#8fe0b0;font-size:15px;white-space:nowrap}
+#items button{padding-inline:14px;min-width:64px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#06263f;font-size:20px;gap:10px;padding:20px}
+</style>
+</head>
+<body>
+<div id="hud" hidden>
+  <div class="row">
+    <div class="badge" id="lives"></div><div class="badge" id="money"></div><div class="badge" id="coins"></div>
+    <div class="badge" id="wave"></div><button class="quiet" id="speed" aria-label="Nopeus / Speed"></button><button class="quiet" id="shop"></button><button class="quiet" id="pause"></button>
+  </div>
+  <div id="hint" role="status"></div>
+  <button id="go"></button>
+</div>
+<section id="menu" hidden>
+  <header><div><h1 id="title"></h1><p id="menutext"></p></div><button class="quiet" id="close"></button></header>
+  <ul id="items"></ul>
+</section>
+<div id="load">Deep Sea Tower Defence<progress id="bar" max="1" value="0"></progress></div>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
