@@ -32,7 +32,7 @@ button.quiet{background:#0f4562;color:var(--ink);box-shadow:0 3px 0 #052a40}
 .row button{min-height:44px;margin-top:-4px}
 #go{align-self:flex-end;font-size:19px;min-height:52px;padding:14px 24px 11px}
 #menu{position:fixed;background:#05213af2;display:flex;flex-direction:column;gap:10px}
-#menu.side{top:0;right:0;bottom:0;width:min(390px,100%);padding:var(--t) var(--r) 0 16px}
+#menu.side{background:#05213a;top:0;right:0;bottom:0;width:min(390px,100%);padding:var(--t) var(--r) 0 16px}
 #menu.full{inset:0;padding:var(--t) var(--r) 0 var(--l);background:#05213ae0}
 #menu.short{justify-content:center;padding-bottom:var(--b)}
 #menu header{display:flex;gap:12px;align-items:start;width:100%;max-width:1100px;margin:0 auto}
@@ -40,7 +40,7 @@ button.quiet{background:#0f4562;color:var(--ink);box-shadow:0 3px 0 #052a40}
 h1{font-weight:800;font-size:27px;line-height:1.1}
 #menutext.told{color:var(--gold)}
 .full.short h1{font-size:clamp(30px,5.5vw,46px)}
-#menutext{color:var(--dim);font-size:15px;margin-top:2px}
+#menutext{white-space:pre-line;color:var(--dim);font-size:15px;margin-top:2px}
 #version{position:absolute;right:var(--r);bottom:var(--b);color:var(--dim);font-size:15px}
 #items{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;list-style:none;padding:0 0 var(--b);width:100%;max-width:1100px;margin:0 auto;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-content:start}
 .short #items{flex:none;max-height:75%;padding-bottom:4px}
@@ -96,6 +96,6 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 </section>
 <div id="load"><img src="img/icon-192.png" alt="Deep Sea Tower Defence" width="150" height="150" style="border-radius:32px;margin:auto"><progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>

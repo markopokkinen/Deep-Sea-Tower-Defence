@@ -18,18 +18,44 @@ const english = !/^fi/i.test(navigator.language);
 const ptr = Host.Init(saved || (english ? 'en' : ''), Math.random() * 1e9 | 0);
 const [pPos, pCol, pUv, pViews, pBiome, MAXQ] = ptr;
 
-// ---- Ääni (Sounds.cs) ----
-let audio, audible = true;
-function tone(from, to, s, vol = .6, type = 'sine', wait = 0) {
-  if (!audio || !audible) return;
-  const o = audio.createOscillator(), g = audio.createGain(), n = audio.currentTime + wait;
-  o.type = type; o.frequency.setValueAtTime(from, n); o.frequency.linearRampToValueAtTime(to, n + s);
-  g.gain.setValueAtTime(vol * .25, n); g.gain.exponentialRampToValueAtTime(.001, n + s);
-  o.connect(g).connect(audio.destination); o.start(n); o.stop(n + s);
+// ---- Ääni: näytteet laskee C# (SoundBank.cs), tämä vain soittaa ne kuten Sounds.cs ----
+let audio, audible = true, battle = 0, musicGain;
+const buffers = [];
+function sample(i) {
+  const [p, n, rate] = Host.Audio(i), b = audio.createBuffer(1, n, rate);
+  b.copyToChannel(floats(p, n).slice(), 0); Host.Free();
+  return b;
 }
-// Järjestys on sama kuin C#:n Sound-luettelossa.
-const SOUNDS = [() => tone(330, 660, .28), () => tone(520, 190, .16, .3), () => tone(220, 90, .5), () => tone(196, 294, .45), () => tone(440, 880, .9), () => tone(260, 65, 1), () => { tone(98, 73, .9, .9, 'triangle'); tone(98, 65, .9, .9, 'triangle', .45); }, () => tone(660, 990, .22)];
-const wake = () => { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); };
+async function startAudio() {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhonen äänettömyyskytkin ei mykistä peliä
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  const count = Host.Audio(0)[3]; Host.Free();
+  const breathe = () => new Promise(r => setTimeout(r)); // peli ei pysähdy laskennan ajaksi
+  for (let i = 0; i < count; i++) { buffers[i] = sample(i); if (i % 4 === 3) await breathe(); }
+  const stems = [];
+  for (let i = 0; i < 2; i++) { await breathe(); stems.push(sample(count + i)); }
+  const at = audio.currentTime + .1;
+  musicGain = stems.map(buffer => {
+    const s = audio.createBufferSource(), g = audio.createGain();
+    s.buffer = buffer; s.loop = true; g.gain.value = 0; s.connect(g).connect(audio.destination); s.start(at);
+    return g.gain;
+  });
+}
+function play(i) {
+  if (!audible || !buffers[i] || audio.state !== 'running') return;
+  const s = audio.createBufferSource();
+  s.buffer = buffers[i]; s.playbackRate.value = .96 + Math.random() * .08; s.connect(audio.destination); s.start();
+}
+let musicNow = '';
+function music(level) {
+  if (!musicGain || level === musicNow) return;
+  musicNow = level; battle = +level;
+  musicGain[0].setTargetAtTime(battle < 0 ? 0 : 1, audio.currentTime, .5);
+  musicGain[1].setTargetAtTime(Math.max(0, battle), audio.currentTime, .9);
+}
+const wake = () => { if (!audio) startAudio(); if (audio.state !== 'running' && !document.hidden) audio.resume(); };
+for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, wake, true);
+document.addEventListener('visibilitychange', () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
 
 // ---- Piirto ----
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -160,9 +186,9 @@ function icon(id) {
 const set = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 let shownMenu = -1, menuId = '', menuNote = '';
 function hud() {
-  const [lives, money, coins, wave, speed, low, go, hint, shop, pause, sound] = Host.Texts().split('\n');
+  const [lives, money, coins, wave, speed, low, go, hint, shop, pause, sound, tune] = Host.Texts().split('\n');
   set($('lives'), lives); $('lives').classList.toggle('low', !!low); set($('money'), money); set($('coins'), coins); set($('wave'), wave);
-  set($('speed'), speed); set($('shop'), shop); set($('pause'), pause); audible = !!sound; set($('hint'), hint); $('go').hidden = !go; set($('go'), go);
+  set($('speed'), speed); set($('shop'), shop); set($('pause'), pause); audible = !!sound; music(tune); set($('hint'), hint); $('go').hidden = !go; set($('go'), go);
   const told = $('hud').hidden && !!hint; // koko ruudun sivulla ilmoitus näkyy otsikon alla
   set($('menutext'), told ? hint : menuNote); $('menutext').hidden = !told && !menuNote; $('menutext').classList.toggle('told', told);
 }
@@ -174,7 +200,7 @@ function menu() {
   const side = id === 'build' || id === 'tower', scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
   box.className = (side ? 'side' : id === 'main' ? 'full title' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'difficulty', 'end'].includes(id) ? ' short' : '');
-  set($('title'), title); set($('version'), footer); menuNote = note; $('close').hidden = !closable; set($('close'), close);
+  set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
@@ -191,19 +217,19 @@ function menu() {
     b.textContent = name; small.textContent = about; text.append(b, small); li.append(pic, text);
     if (!button) return li;
     const end = document.createElement(done ? 'span' : 'button'); end.textContent = button;
-    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(build|install|buytower|buymod|play|resume|levels)/.test(key)) end.className = 'quiet'; }
+    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(build|levelup|install|buytower|buymod|play|resume|levels)/.test(key)) end.className = 'quiet'; }
     li.append(end);
     return li;
   }));
   list.scrollTop = scroll;
   if (focus) list.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus();
 }
-$('items').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { wake(); Host.Press(b.dataset.id); } });
+$('items').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Host.Press(b.dataset.id); });
 $('close').onclick = () => Host.Press('close');
-$('go').onclick = () => { wake(); Host.Wave(); };
+$('go').onclick = () => Host.Wave();
 $('speed').onclick = () => Host.Speed();
 $('pause').onclick = () => Host.Pause();
-$('shop').onclick = () => { wake(); Host.Shop(); };
+$('shop').onclick = () => Host.Shop();
 
 // ---- Kosketus: yksi sormi napauttaa, kaksi sormea liikuttaa ja zoomaa. Hiirellä vedetään ja rullataan. ----
 const fingers = new Map(), canvas = renderer.domElement;
@@ -211,7 +237,7 @@ let tapAt = null;
 const nx = x => x / innerWidth * 2 - 1, ny = y => 1 - y / innerHeight * 2;
 const grip = () => { const p = [...fingers.values()].slice(0, 2), [a, b] = [p[0], p[1] ?? p[0]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
 canvas.addEventListener('pointerdown', e => {
-  wake(); canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   tapAt = fingers.size === 1 ? { x: e.clientX, y: e.clientY } : null;
 });
 canvas.addEventListener('pointermove', e => {
@@ -249,7 +275,7 @@ function step(dt) {
   U.sun.value.fromArray(b, 6); U.wat.value.fromArray(b, 9); U.deep.value.fromArray(b, 12); scene.background.setRGB(b[12], b[13], b[14], THREE.LinearSRGBColorSpace);
   for (const { a, p, size } of glowData) { const n = quads * 4 * size; a.array.set(floats(p, n)); a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true; }
   gGeo.setDrawRange(0, quads * 6);
-  SOUNDS.forEach((play, i) => sounds >> i & 1 && play());
+  for (let i = 0; sounds >> i; i++) if (sounds >> i & 1) play(i);
   if (version !== shownMenu) { shownMenu = version; menu(); }
   hud();
   if (save) { const s = Host.Save(); try { localStorage.setItem(KEY, s); } catch { } }
@@ -257,5 +283,5 @@ function step(dt) {
 function draw() { renderer.setRenderTarget(target); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, cam); }
 fit(); step(0); $('load').remove();
 let last = performance.now();
-if (location.hash === '#test') Object.assign(window, { step, draw, Host, icon, THREE, geometry, reefMaterial, renderer, U, info: () => renderer.info.render });
+if (location.hash === '#test') Object.assign(window, { step, draw, Host, icon, THREE, geometry, reefMaterial, renderer, U, wake, audioState: () => ({ state: audio?.state, n: buffers.filter(Boolean).length, gains: musicGain?.map(g => g.value) }), info: () => renderer.info.render });
 else renderer.setAnimationLoop(now => { const dt = Math.min((now - last) / 1000, .05); last = now; step(dt); draw(); });
