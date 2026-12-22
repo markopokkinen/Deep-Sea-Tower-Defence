@@ -199,11 +199,12 @@ function menu() {
   box.hidden = !text; $('hud').hidden = !!text && !/^(build|tower)\t/.test(text);
   if (!text) { menuId = ''; return; }
   const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
-  const side = id === 'build' || id === 'tower', scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
+  const side = id === 'build' || id === 'tower', fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
   box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
+  list.classList.toggle('pair', id === 'daily');
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
@@ -235,6 +236,7 @@ function menu() {
     return li;
   }));
   list.scrollTop = scroll;
+  if (fresh && id === 'daily') list.querySelector('button')?.closest('li').scrollIntoView({ block: 'nearest' }); // pelattava kenttä näkyviin
   if (focus) list.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus();
 }
 $('items').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Host.Press(b.dataset.id); });
