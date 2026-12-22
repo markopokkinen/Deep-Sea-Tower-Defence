@@ -199,10 +199,10 @@ function menu() {
   const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
   const side = id === 'build' || id === 'tower', scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
-  box.className = (side ? 'side' : id === 'main' ? 'full title' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'difficulty', 'end'].includes(id) ? ' short' : '');
+  box.className = (side ? 'side' : id === 'main' ? 'full title' : id === 'setup' ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
-  list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture]) => {
+  list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
       const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], small = !['resume', 'levels'].includes(key);
@@ -215,6 +215,16 @@ function menu() {
     if (pic.tagName === 'IMG') { pic.src = icon(+picture); pic.alt = ''; } else pic.style.setProperty('--c', color);
     if (+picture < 0 && color === '#ffc95c') pic.hidden = true;
     b.textContent = name; small.textContent = about; text.append(b, small); li.append(pic, text);
+    if (choices) { // vaihtoehdot rinnakkain, valittu on kultainen
+      const group = document.createElement('div'); group.className = 'choices'; group.setAttribute('role', 'group'); group.setAttribute('aria-label', name);
+      group.append(...choices.split('|').map((label, i) => {
+        const b = document.createElement('button');
+        b.textContent = label; b.dataset.id = key + ':' + i; b.className = i === +chosen ? '' : 'quiet'; b.setAttribute('aria-pressed', i === +chosen);
+        return b;
+      }));
+      li.className = 'choice'; li.append(group);
+      return li;
+    }
     if (!button) return li;
     const end = document.createElement(done ? 'span' : 'button'); end.textContent = button;
     if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(build|levelup|install|buytower|buymod|play|resume|levels)/.test(key)) end.className = 'quiet'; }
