@@ -178,6 +178,13 @@ function menu() {
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
+    if (id === 'main') { // aloitussivulla koko rivi on yksi painike
+      const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], small = !['resume', 'levels'].includes(key);
+      b.dataset.id = key; b.textContent = name; b.className = first ? '' : 'quiet';
+      if (!small) { detail.textContent = about; b.append(detail); }
+      li.className = small ? 'small' : ''; li.append(b);
+      return li;
+    }
     const pic = document.createElement(+picture >= 0 ? 'img' : 'i');
     if (pic.tagName === 'IMG') { pic.src = icon(+picture); pic.alt = ''; } else pic.style.setProperty('--c', color);
     if (+picture < 0 && color === '#ffc95c') pic.hidden = true;
@@ -250,5 +257,5 @@ function step(dt) {
 function draw() { renderer.setRenderTarget(target); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, cam); }
 fit(); step(0); $('load').remove();
 let last = performance.now();
-if (location.hash === '#test') Object.assign(window, { step, draw, Host, icon, info: () => renderer.info.render });
+if (location.hash === '#test') Object.assign(window, { step, draw, Host, icon, THREE, geometry, reefMaterial, renderer, U, info: () => renderer.info.render });
 else renderer.setAnimationLoop(now => { const dt = Math.min((now - last) / 1000, .05); last = now; step(dt); draw(); });

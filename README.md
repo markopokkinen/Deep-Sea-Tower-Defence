@@ -1,5 +1,7 @@
 # Deep Sea Tower Defence
 
+<img src="img/icon-512.png" width="256" alt="Deep Sea Tower Defence">
+
 **Pelaa / Play:** https://markopokkinen.github.io/Deep-Sea-Tower-Defence/
 
 Vedenalainen tower defence -peli selaimeen, suomeksi ja englanniksi. Satunnaiset kentät, 50 tornia, 30 modausta, 100 vihollista ja 10 pomoa.

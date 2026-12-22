@@ -5,6 +5,14 @@
 <title>Deep Sea Tower Defence</title>
 <meta name="claude:search" content="Pelattava vedenalainen tower defence -peli suomeksi ja englanniksi. Satunnaisesti arvotut merenpohjan kentät, 50 tornia, 30 modausta, 100 vihollista, pomot, kauppa ja neljä vaikeustasoa. Kamera katsoo viistosti ylhäältä kuten StarCraft 2:n tower defence -kentissä. Playable underwater tower defense game with random maps, bosses and a tower shop.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deep Sea TD">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#04203f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
 :root{--ink:#eafbff;--panel:#05213a;--gold:#ffc95c;--dim:#a9cbdc;--t:max(10px,env(safe-area-inset-top));--r:max(12px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom));--l:max(12px,env(safe-area-inset-left))}
@@ -26,7 +34,6 @@ button.quiet{background:#0f4562;color:var(--ink);box-shadow:0 3px 0 #052a40}
 #menu{position:fixed;background:#05213af2;display:flex;flex-direction:column;gap:10px}
 #menu.side{top:0;right:0;bottom:0;width:min(390px,100%);padding:var(--t) var(--r) 0 16px}
 #menu.full{inset:0;padding:var(--t) var(--r) 0 var(--l);background:#05213ae0}
-#menu.title{background:linear-gradient(#05213a66,#05213ab0 40%,#05213ae0)}
 #menu.short{justify-content:center;padding-bottom:var(--b)}
 #menu header{display:flex;gap:12px;align-items:start;width:100%;max-width:1100px;margin:0 auto}
 #menu header div{flex:1}
@@ -46,6 +53,29 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 #items button[aria-disabled=true]{background:#1d4d68;color:#a9cbdc;box-shadow:none}
 #items span{color:#8fe0b0;font-size:15px;white-space:nowrap}
 #items button{padding-inline:14px;min-width:64px}
+/* Aloitussivu */
+#hero{display:none;position:absolute}
+#menu.title{display:grid;gap:0;grid-template:". hero" 1fr "logo hero" auto "note hero" auto "list hero" auto "end hero" 1fr / minmax(0,46%) minmax(0,1fr);padding-bottom:var(--b);background:radial-gradient(circle at 74% 42%,#1fa9c930 0,#0000 38%),linear-gradient(90deg,#031a35f2 20%,#031a35b8 52%,#031a3530)}
+.title header{display:contents!important}
+.title header div{display:contents}
+.title h1{grid-area:logo;height:clamp(96px,30vh,230px);background:url(img/logo.webp) left center/contain no-repeat;color:#0000;font-size:0!important}
+.title #menutext{grid-area:note;color:#cfeaf5;font-size:16px;margin:10px 0 14px 6px}
+.title #items{grid-area:list;grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;margin:0;padding:0 0 4px 6px;overflow:visible}
+.title #items li{grid-column:span 3;background:none;padding:0}
+.title #items li.small{grid-column:span 1}
+.title #items button{width:100%;min-height:58px;padding:11px 18px 8px;border-radius:18px;text-align:left;font-size:22px;white-space:normal}
+.title #items button small{font-size:14px;font-weight:600;color:inherit;opacity:.8;margin-top:2px}
+.title #items li.small button{min-height:48px;text-align:center;font-size:17px;padding:12px 8px 9px}
+.title #hero{display:block;grid-area:hero;position:static;align-self:center;justify-self:center;width:100%;height:min(88vh,780px);object-fit:contain;animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 14px 26px #02122a90)}
+@keyframes bob{50%{transform:translateY(-14px) rotate(-1.2deg)}}
+@media(orientation:landscape) and (max-height:400px){.title #menutext{display:none}.title #items{margin-top:8px}.title #items li.small button{padding-inline:4px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.title #hero{animation:none}}
+@media(orientation:portrait){
+#menu.title{grid-template:"logo" auto "hero" minmax(0,1fr) "note" auto "list" auto / minmax(0,1fr);align-content:stretch;padding-bottom:calc(var(--b) + 26px);background:linear-gradient(#031a35d9,#031a3560 40%,#031a35f0 72%)}
+.title h1{height:clamp(100px,30vw,220px);background-position:center}
+.title #hero{height:100%;min-height:0}
+.title #menutext{text-align:center;margin:8px 0 12px}
+.title #items{padding-left:0}}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#06263f;font-size:20px;gap:10px;padding:20px}
 </style>
 </head>
@@ -60,11 +90,12 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 </div>
 <section id="menu" hidden>
   <header><div><h1 id="title"></h1><p id="menutext"></p></div><button class="quiet" id="close"></button></header>
+  <img id="hero" src="img/hero.webp" alt="">
   <ul id="items"></ul>
   <p id="version"></p>
 </section>
-<div id="load">Deep Sea Tower Defence<progress id="bar" max="1" value="0"></progress></div>
+<div id="load"><img src="img/icon-192.png" alt="Deep Sea Tower Defence" width="150" height="150" style="border-radius:32px;margin:auto"><progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js?v=0.2.0"></script>
+<script type="module" src="game.js?v=0.3.0"></script>
 </body>
 </html>
