@@ -204,7 +204,7 @@ function menu() {
   box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
-  list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen]) => {
+  list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
       const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], small = !['resume', 'levels'].includes(key);
@@ -216,7 +216,8 @@ function menu() {
     const pic = document.createElement(+picture >= 0 ? 'img' : 'i');
     if (pic.tagName === 'IMG') { pic.src = icon(+picture); pic.alt = ''; } else pic.style.setProperty('--c', color);
     if (+picture < 0 && color === '#ffc95c') pic.hidden = true;
-    b.textContent = name; small.textContent = about; text.append(b, small); li.append(pic, text);
+    b.textContent = name; small.textContent = about.replaceAll(' %', '\u00a0%'); text.append(b, small); li.append(pic, text);
+    if (warning) { const w = document.createElement('small'); w.className = 'warn'; w.textContent = warning.replaceAll(' %', '\u00a0%'); text.append(w); }
     if (choices) { // vaihtoehdot rinnakkain, valittu on kultainen
       const group = document.createElement('div'); group.className = 'choices'; group.setAttribute('role', 'group'); group.setAttribute('aria-label', name);
       group.append(...choices.split('|').map((label, i) => {
