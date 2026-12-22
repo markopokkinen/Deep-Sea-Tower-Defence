@@ -186,8 +186,8 @@ function icon(id) {
 const set = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 let shownMenu = -1, menuId = '', menuNote = '';
 function hud() {
-  const [lives, money, coins, wave, speed, low, go, hint, shop, pause, sound, tune] = Host.Texts().split('\n');
-  set($('lives'), lives); $('lives').classList.toggle('low', !!low); set($('money'), money); set($('coins'), coins); set($('wave'), wave);
+  const [lives, money, coins, wave, speed, low, go, hint, shop, pause, sound, tune, setup] = Host.Texts().split('\n');
+  set($('lives'), lives); $('lives').classList.toggle('low', !!low); set($('money'), money); set($('coins'), coins); set($('wavenow'), wave); set($('setup'), setup);
   set($('speed'), speed); set($('shop'), shop); set($('pause'), pause); audible = !!sound; music(tune); set($('hint'), hint); $('go').hidden = !go; set($('go'), go);
   const told = $('hud').hidden && !!hint; // koko ruudun sivulla ilmoitus näkyy otsikon alla
   set($('menutext'), told ? hint : menuNote); $('menutext').hidden = !told && !menuNote; $('menutext').classList.toggle('told', told);
