@@ -194,15 +194,49 @@ function hud() {
   const told = $('hud').hidden && !!hint; // koko ruudun sivulla ilmoitus näkyy otsikon alla
   set($('menutext'), told ? hint : menuNote); $('menutext').hidden = !told && !menuNote; $('menutext').classList.toggle('told', told);
 }
+// Kampasimpukat: ansaitut vaaleanpunaisina, puuttuvat tummina
+const shells = (n, of = 3) => Array.from({ length: of }, (_, i) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#shell'); if (i < n) s.setAttribute('class', 'on'); s.append(u); return s; });
+// Uran kenttäpolku: rivi vasemmalta oikealle ja seuraava takaisin, muut rivit alareunaan
+function trail(rows, list) {
+  const make = (tag, name, ...parts) => { const e = document.createElement(tag); e.className = name; e.append(...parts); return e; };
+  const press = (id, name, ...parts) => { const b = make('button', name, ...parts); b.dataset.id = id; return b; };
+  const sea = make('li', 'sea'), deck = make('li', 'deck'), nodes = rows.filter(r => +r[12]), lines = Math.ceil(nodes.length / 10);
+  const at = i => { const line = Math.floor(i / 10), k = line % 2 ? 9 - i % 10 : i % 10; return [5.5 + k * 9.9, (line + .47) / lines * 100 + Math.sin(k * 1.25 + line * 2) * 14 / lines]; };
+  nodes.forEach(([key, name, note, , enabled, done, , picture, , , , , , stars, marks], i) => {
+    const [x, y] = at(i), boss = marks.includes('b');
+    if (i + 1 < nodes.length) for (let [u, v] = at(i + 1), k = 1; k < 7; k++) { const s = document.createElement('s'); s.style.cssText = `left:${x + (u - x) * k / 7}%;top:${y + (v - y) * k / 7}%`; sea.append(s); }
+    const b = press(key, `node ${enabled ? done ? 'done' : 'open' : 'shut'}${boss ? ' boss' : ''}${marks.includes('n') ? ' next' : ''}${marks.includes('p') ? ' picked' : ''}`);
+    b.style.left = x + '%'; b.style.top = y + '%'; b.disabled = !enabled;
+    if (+picture >= 0) { const p = make('img', ''); p.src = icon(+picture); p.alt = ''; b.append(p); } else b.append(name);
+    if (boss) b.append(make('small', '', +picture >= 0 ? name : document.documentElement.lang === 'en' ? 'BOSS' : 'POMO'));
+    if (enabled) b.append(make('span', 'shells', ...shells(+stars)));
+    if (note) b.append(make('em', '', note));
+    b.setAttribute('aria-label', `${name}${boss ? ' boss' : ''}, ${stars}/3${note ? ', ' + note : ''}`);
+    sea.append(b);
+  });
+  for (const [key, name, note, button, , , , , choices, chosen] of rows.filter(r => !+r[12])) {
+    if (choices) {
+      const back = press(`${key}:${+chosen - 1}`, 'quiet', '‹'), on = press(`${key}:${+chosen + 1}`, 'quiet', '›');
+      back.disabled = +chosen === 0; on.disabled = +chosen === choices.split('|').length - 1;
+      back.style.visibility = back.disabled ? 'hidden' : ''; on.style.visibility = on.disabled ? 'hidden' : '';
+      deck.append(make('div', 'turner', back, make('span', '', name), on));
+    } else if (button) deck.append(make('div', 'pick', make('div', '', make('b', '', name), make('small', '', note)), press(key, '', button)));
+    else deck.append(press(key, 'quiet', name, make('small', '', note)));
+  }
+  list.replaceChildren(sea, deck);
+}
 function menu() {
   const text = Host.Menu(), box = $('menu');
   $('hud').classList.toggle('beside', !!text);
   if (!text) { menuId = ''; box.hidden = true; $('hud').hidden = false; return; }
-  const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer, beside] = head, list = $('items');
+  const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer, beside, path, tint, shade, won, tally] = head, list = $('items');
   const side = !!beside, fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id; box.hidden = false; $('hud').hidden = !side;
   if (side) box.style.setProperty('--under', $('pause').getBoundingClientRect().bottom + 8 + 'px'); // paneeli alkaa tilarivin alta
   box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career', 'world'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career', 'world', 'quick'].includes(id) ? ' short' : '');
+  if (path) { box.className = 'full path'; box.style.setProperty('--tint', tint); box.style.setProperty('--shade', shade); }
+  $('won').hidden = +won < 0; if (+won >= 0) $('won').replaceChildren(...shells(+won));
+  $('tally').hidden = !tally; if (tally) $('tally').replaceChildren(...shells(1, 1), tally);
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
   list.classList.toggle('pair', id === 'daily' || id === 'bonus' || id === 'career' || id === 'world');
@@ -236,6 +270,7 @@ function menu() {
     li.append(end);
     return li;
   };
+  if (path) { trail(rows, list); shownRows = []; if (focus) list.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus(); return; }
   // Vain muuttuneet rivit vaihdetaan, jotta painallus ei katoa, kun luettelo päivittyy kesken aallon.
   if (!fresh && list.children.length === rows.length) rows.forEach((r, i) => { if (r.join('\t') !== shownRows[i]) list.children[i].replaceWith(make(r)); });
   else list.replaceChildren(...rows.map(make));
@@ -286,6 +321,17 @@ function fit() {
 }
 addEventListener('resize', fit);
 
+// ---- Vaakataso: pystyssä olevalla puhelimella peli odottaa ja pyytää kääntämään ruudun ----
+const portrait = matchMedia('(orientation:portrait) and (pointer:coarse)');
+let stay = false;
+const upright = () => portrait.matches && !stay;
+const turned = () => document.body.classList.toggle('upright', upright());
+portrait.addEventListener('change', turned); turned();
+$('wide').hidden = !(document.fullscreenEnabled && screen.orientation?.lock);
+$('wide').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { } };
+$('stay').hidden = window.top === window; // upotettu sivu ei aina voi kääntyä
+$('stay').onclick = () => { stay = true; turned(); };
+
 // ---- Pelisilmukka ----
 function step(dt) {
   clock.value += dt;
@@ -306,4 +352,4 @@ function draw() { renderer.setRenderTarget(target); renderer.render(scene, cam);
 fit(); step(0); $('load').remove();
 let last = performance.now();
 if (location.hash === '#test') Object.assign(window, { step, draw, Host, icon, THREE, geometry, reefMaterial, renderer, U, wake, audioState: () => ({ state: audio?.state, n: buffers.filter(Boolean).length, gains: musicGain?.map(g => g.value) }), info: () => renderer.info.render });
-else renderer.setAnimationLoop(now => { const dt = Math.min((now - last) / 1000, .05); last = now; step(dt); draw(); });
+else renderer.setAnimationLoop(now => { const dt = Math.min((now - last) / 1000, .05); last = now; if (upright()) return; step(dt); draw(); });

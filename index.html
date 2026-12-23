@@ -105,6 +105,41 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 .title #menutext{text-align:center;margin:8px 0 12px}
 .title #items{padding-left:0}.title #items li.small button{font-size:15px;padding-inline:4px}}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#06263f;font-size:20px;gap:10px;padding:20px}
+/* Uran kenttäpolku: pallot mutkittelevat kahdessa rivissä, alareunassa painikkeet ja valitun kentän tiedot */
+.shells{display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.shells svg{width:1.5em;height:1.05em;fill:#0b2a42;stroke:#7fa3b8;stroke-width:1.3;stroke-linejoin:round}.shells svg.on{fill:#ff9fb4;stroke:#fff1ea}
+#tally{flex:none;font-weight:800;font-size:19px;gap:7px;background:#05213ad1;border-radius:12px;min-height:44px;padding:4px 14px 0}#tally svg{margin-top:-4px}
+.end #menutext::before{content:none}#won{font-size:44px;gap:12px;margin:2px 0 6px;justify-content:flex-start}
+#menu.path{gap:4px;background:radial-gradient(#ffffff17 1.5px,#0000 2px) 0 0/34px 34px,linear-gradient(var(--tint),var(--shade))}
+#menu.path header{max-width:none;align-items:center}.path #close{order:-1}.path h1{font-size:26px}
+.path #menutext{color:#e3f4fb;font-size:14px;line-height:1.15;max-width:760px;text-wrap:balance;text-shadow:0 1px 3px #0009}.path h1{text-shadow:0 2px 6px #0008}
+.path #items{flex:1;display:flex;flex-direction:column;gap:0;max-width:none;overflow:visible;padding-bottom:var(--b)}
+#items li.sea{flex:1;display:block;position:relative;background:none;padding:0;--d:min(5.7vw,12.6vh)}
+.sea s{position:absolute;width:max(5px,calc(var(--d)*.11));aspect-ratio:1;border-radius:50%;background:#d8f3ff8c;transform:translate(-50%,-50%)}
+#items .node{position:absolute;transform:translate(-50%,-50%);width:var(--d);height:var(--d);min-width:0;min-height:0;padding:.12em 0 0;border-radius:50%;font-size:calc(var(--d)*.42);line-height:1;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible;border:calc(var(--d)*.055) solid #ffffff59;background:radial-gradient(circle at 34% 26%,#ffffff8c 0 7%,#fff0 26%),radial-gradient(circle at 50% 40%,var(--o),var(--u));box-shadow:0 4px 0 #0005,0 6px 14px #0005;text-shadow:0 2px 3px #0008}
+.node.open{--o:#2f8fe0;--u:#12509f}.node.done{--o:#2fc3a2;--u:#0d7b70}.node.boss{--o:#ff7a5c;--u:#b52b2c}.node.shut{--o:#46637a;--u:#22394c;color:#b4c8d6!important;cursor:default}
+.node.boss.shut{--o:#7d5560;--u:#46303c}
+.node.boss{--d:min(7.2vw,16vh)}.node.boss small{font:800 max(9px,calc(var(--d)*.17))/1 "Baloo 2",system-ui,sans-serif;color:inherit!important;letter-spacing:.04em}
+.node.next{border-color:var(--gold)!important;animation:glow 1.8s ease-in-out infinite}.node.picked{outline:3px solid #fff;outline-offset:2px}
+@keyframes glow{50%{box-shadow:0 4px 0 #0005,0 0 0 calc(var(--d)*.13) #ffc95c55}}
+@media(prefers-reduced-motion:reduce){.node.next{animation:none;box-shadow:0 0 0 calc(var(--d)*.1) #ffc95c55}}
+#items .node .shells{position:absolute;top:calc(100% + var(--d)*.1);left:50%;transform:translateX(-50%);font-size:calc(var(--d)*.3);gap:1px}
+.node em{position:absolute;bottom:calc(100% - .2em);left:50%;transform:translateX(-50%);font:800 12px/1 "Baloo 2",system-ui,sans-serif;background:var(--gold);color:#14283f;text-shadow:none;border-radius:8px;padding:4px 7px 2px}
+#items .node img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}.node.shut img{filter:grayscale(.7) brightness(.7)}
+#items .node img+small{position:absolute;bottom:-.3em;font-size:calc(var(--d)*.26);background:#05213ae0;border-radius:.6em;padding:.2em .5em 0}
+#items li.deck{flex:none;background:none;padding:0;gap:8px;align-items:stretch;border-radius:0}
+.deck button{flex:none}.deck>button small{color:inherit!important;opacity:.85;font-size:12px!important;font-weight:600;margin-top:2px}
+.deck .turner{flex:none!important;display:flex;align-items:center;gap:4px;margin:0 auto;font-weight:800;font-size:16px;white-space:nowrap}.deck .turner button{font-size:24px;min-width:48px!important;padding:6px 0 4px}
+.deck .turner span{color:inherit!important;min-width:112px;text-align:center;font-size:16px!important}
+.deck .pick{flex:0 1 auto!important;display:flex;align-items:center;gap:12px;background:#05213ad1;border-radius:14px;padding:5px 6px 5px 14px}.deck .pick button{font-size:19px;min-width:104px!important}
+@media(max-width:760px){#items li.deck{gap:6px}.deck>button{padding-inline:9px!important;font-size:15px!important}.deck>button small{font-size:11px!important}.deck .turner{gap:0}.deck .turner button{min-width:44px!important}.deck .turner span{min-width:0;font-size:14px!important}.deck .pick{gap:6px;padding-left:9px}.deck .pick b{font-size:15px!important}.deck .pick small{font-size:11.5px!important}.deck .pick button{font-size:16px;min-width:84px!important;padding-inline:9px!important}}
+@media(min-width:1100px){.path h1{font-size:34px}.path #menutext{font-size:17px}#tally{font-size:24px}.deck>button,.deck .turner{font-size:20px!important}.deck>button small,.deck .pick small{font-size:15px!important}.deck .pick b{font-size:21px!important}.deck .pick button{font-size:24px;min-height:58px}}
+/* Peliä pelataan vaakatasossa: pystyasennossa puhelimella näkyy vain kehotus kääntää se */
+#turn{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 38%,#12618c,#04203f 70%)}
+.upright #turn{display:flex}#turn b{font-size:26px;font-weight:800;line-height:1.15}#turn p{color:#cfeaf5;font-size:17px;max-width:19em}
+#turn i{width:74px;height:128px;border:6px solid var(--ink);border-radius:18px;animation:tip 2.6s ease-in-out infinite;margin:14px 0 24px}
+@keyframes tip{0%,25%{transform:none}60%,100%{transform:rotate(90deg)}}
+html[lang=en] .fi,html:not([lang=en]) .en{display:none!important}
 </style>
 </head>
 <body>
@@ -117,13 +152,17 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
   <div id="foot"><button class="quiet" id="heroes"></button><button id="go"></button></div>
 </div>
 <section id="menu" hidden>
-  <header><div><h1 id="title"></h1><p id="menutext"></p></div><button class="quiet" id="close"></button></header>
+  <header><div><h1 id="title"></h1><p id="won" class="shells" hidden></p><p id="menutext"></p></div><span id="tally" class="shells" hidden></span><button class="quiet" id="close"></button></header>
   <img id="hero" src="img/hero.webp" alt="">
   <ul id="items"></ul>
   <p id="version"></p>
 </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="shell" viewBox="-.5 -.5 25 17"><path d="M9.8 15.6L.7 10A2.9 2.9 0 0 1 4 5.4A2.9 2.9 0 0 1 9.1 2.7A2.9 2.9 0 0 1 14.9 2.7A2.9 2.9 0 0 1 20 5.4A2.9 2.9 0 0 1 23.3 10L14.2 15.6Z"/><path fill="none" d="M12 14L4.6 6M12 14L9.3 3.6M12 14L14.7 3.6M12 14L19.4 6"/></symbol></svg>
+<div id="turn"><i></i><b class="fi">Käännä puhelin vaakatasoon</b><b class="en">Turn your phone sideways</b>
+<p class="fi">Peliä pelataan vaakatasossa. Jos ruutu ei käänny, poista puhelimen suuntalukitus.</p><p class="en">The game is played in landscape. If the screen does not turn, switch off your phone's rotation lock.</p>
+<button id="wide" hidden><span class="fi">Koko ruutu vaakatasoon</span><span class="en">Full screen, sideways</span></button><button id="stay" class="quiet" hidden><span class="fi">Pelaa silti pystyssä</span><span class="en">Play upright anyway</span></button></div>
 <div id="load"><img src="img/icon-192.png" alt="Deep Sea Tower Defence" width="150" height="150" style="border-radius:32px;margin:auto"><progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js?v=0.17.3"></script>
+<script type="module" src="game.js?v=0.18.0"></script>
 </body>
 </html>
