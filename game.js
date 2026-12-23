@@ -197,10 +197,12 @@ function hud() {
 function menu() {
   const text = Host.Menu(), box = $('menu');
   box.hidden = !text; $('hud').hidden = !!text && !/^(build|tower)\t/.test(text);
+  $('hud').classList.toggle('beside', !!text);
   if (!text) { menuId = ''; return; }
   const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
   const side = id === 'build' || id === 'tower', fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
+  if (side) box.style.setProperty('--under', $('pause').getBoundingClientRect().bottom + 8 + 'px'); // paneeli alkaa tilarivin alta
   box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career', 'quick'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
@@ -236,6 +238,7 @@ function menu() {
     return li;
   }));
   list.scrollTop = scroll;
+  if (side) $('hud').style.setProperty('--sheet', box.offsetWidth + 'px');
   if (fresh && id === 'daily') list.querySelector('button')?.closest('li').scrollIntoView({ block: 'nearest' }); // pelattava kenttä näkyviin
   if (focus) list.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus();
 }
