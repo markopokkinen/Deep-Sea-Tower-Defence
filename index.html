@@ -54,7 +54,7 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 #items span{color:#8fe0b0;font-size:15px;white-space:nowrap}
 #items button{padding-inline:14px;min-width:64px}
 .setup #items{grid-template-columns:1fr;grid-auto-rows:max-content;max-width:1100px;max-height:none;flex:0 1 auto}.setup #items li{min-height:62px}
-#items .warn{color:#ff9a80}.setup #items:has(.choice){grid-auto-rows:max-content}.setup .choice~li:has([data-id=play]){position:sticky;bottom:0;box-shadow:0 -8px 14px #04203acc}
+#items .choices button.locked{opacity:.4}#items .warn{color:#ff9a80}.setup #items:has(.choice){grid-auto-rows:max-content}.setup .choice~li:has([data-id=play]){position:sticky;bottom:0;box-shadow:0 -8px 14px #04203acc}
 @media(orientation:landscape) and (max-height:440px){.setup #items:has([data-id=play]){gap:5px}.setup #items:has([data-id=play]) li{min-height:0;padding-block:4px}.setup #items:has([data-id=play]) button{min-height:42px;padding-block:6px 4px}}
 .setup #items:has(.warn){grid-auto-rows:max-content;max-width:1100px}
 @media(orientation:landscape) and (max-height:560px){.setup #items.pair{grid-template-columns:1fr 1fr;gap:6px}.setup #items li:has(.warn){min-height:0;padding-block:6px}}
@@ -111,6 +111,6 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 </section>
 <div id="load"><img src="img/icon-192.png" alt="Deep Sea Tower Defence" width="150" height="150" style="border-radius:32px;margin:auto"><progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js?v=0.14.0"></script>
+<script type="module" src="game.js?v=0.15.0"></script>
 </body>
 </html>

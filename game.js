@@ -201,11 +201,11 @@ function menu() {
   const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
   const side = id === 'build' || id === 'tower', fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
-  box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career'].includes(id) ? ' short' : '');
+  box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career', 'quick'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
   list.classList.toggle('pair', id === 'daily' || id === 'bonus' || id === 'career');
-  list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning]) => {
+  list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning, open]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
       const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], half = ['career', 'levels'].includes(key), small = !half && !/^(resume|next|playcareer)/.test(key);
@@ -223,7 +223,7 @@ function menu() {
       const group = document.createElement('div'); group.className = 'choices'; group.setAttribute('role', 'group'); group.setAttribute('aria-label', name);
       group.append(...choices.split('|').map((label, i) => {
         const b = document.createElement('button');
-        b.textContent = label; b.dataset.id = key + ':' + i; b.className = i === +chosen ? '' : 'quiet'; b.setAttribute('aria-pressed', i === +chosen);
+        b.textContent = label; b.dataset.id = key + ':' + i; b.className = i === +chosen ? '' : i < +open ? 'quiet' : 'quiet locked'; b.setAttribute('aria-pressed', i === +chosen);
         return b;
       }));
       li.className = 'choice'; li.append(group);
