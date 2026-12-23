@@ -186,7 +186,7 @@ function icon(id) {
 
 // ---- Käyttöliittymä ----
 const set = (el, s) => { if (el.textContent !== s) el.textContent = s; };
-let shownMenu = -1, menuId = '', menuNote = '';
+let shownMenu = -1, menuId = '', menuNote = '', shownRows = [];
 function hud() {
   const [lives, money, coins, wave, speed, low, go, hint, shop, pause, sound, tune, setup, hero] = Host.Texts().split('\n');
   set($('lives'), lives); $('lives').classList.toggle('low', !!low); set($('money'), money); set($('coins'), coins); set($('wavenow'), wave); set($('setup'), setup);
@@ -196,18 +196,17 @@ function hud() {
 }
 function menu() {
   const text = Host.Menu(), box = $('menu');
-  box.hidden = !text; $('hud').hidden = !!text && !/^(build|tower)\t/.test(text);
   $('hud').classList.toggle('beside', !!text);
-  if (!text) { menuId = ''; return; }
-  const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
-  const side = id === 'build' || id === 'tower', fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
-  menuId = id;
+  if (!text) { menuId = ''; box.hidden = true; $('hud').hidden = false; return; }
+  const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer, beside] = head, list = $('items');
+  const side = !!beside, fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
+  menuId = id; box.hidden = false; $('hud').hidden = !side;
   if (side) box.style.setProperty('--under', $('pause').getBoundingClientRect().bottom + 8 + 'px'); // paneeli alkaa tilarivin alta
   box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career', 'world'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career', 'world', 'quick'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
   list.classList.toggle('pair', id === 'daily' || id === 'bonus' || id === 'career' || id === 'world');
-  list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning, open]) => {
+  const make = ([key, name, about, button, enabled, done, color, picture, choices, chosen, warning, open]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
       const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], half = ['career', 'levels'].includes(key), small = !half && !/^(resume|next|playcareer)/.test(key);
@@ -236,7 +235,11 @@ function menu() {
     if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|buyweapon|equip|opentower|openmod|play|playcareer|resume|next|levels)/.test(key)) end.className = 'quiet'; }
     li.append(end);
     return li;
-  }));
+  };
+  // Vain muuttuneet rivit vaihdetaan, jotta painallus ei katoa, kun luettelo päivittyy kesken aallon.
+  if (!fresh && list.children.length === rows.length) rows.forEach((r, i) => { if (r.join('\t') !== shownRows[i]) list.children[i].replaceWith(make(r)); });
+  else list.replaceChildren(...rows.map(make));
+  shownRows = rows.map(r => r.join('\t'));
   list.scrollTop = scroll;
   if (side) $('hud').style.setProperty('--sheet', box.offsetWidth + 'px');
   if (fresh && id === 'daily') list.querySelector('button')?.closest('li').scrollIntoView({ block: 'nearest' }); // pelattava kenttä näkyviin
