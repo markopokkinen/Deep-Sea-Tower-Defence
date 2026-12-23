@@ -203,10 +203,10 @@ function menu() {
   const side = id === 'build' || id === 'tower', fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
   if (side) box.style.setProperty('--under', $('pause').getBoundingClientRect().bottom + 8 + 'px'); // paneeli alkaa tilarivin alta
-  box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career', 'quick'].includes(id) ? ' short' : '');
+  box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career', 'world'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career', 'world', 'quick'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
-  list.classList.toggle('pair', id === 'daily' || id === 'bonus' || id === 'career');
+  list.classList.toggle('pair', id === 'daily' || id === 'bonus' || id === 'career' || id === 'world');
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning, open]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
