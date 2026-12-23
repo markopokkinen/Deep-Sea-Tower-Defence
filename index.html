@@ -58,6 +58,7 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 @media(orientation:landscape) and (max-height:440px){.setup #items:has([data-id=play]){gap:5px}.setup #items:has([data-id=play]) li{min-height:0;padding-block:4px}.setup #items:has([data-id=play]) button{min-height:42px;padding-block:6px 4px}}
 .setup #items:has(.warn){grid-auto-rows:max-content;max-width:1100px}
 @media(orientation:landscape) and (max-height:560px){.setup #items.pair{grid-template-columns:1fr 1fr;gap:6px}.setup #items li:has(.warn){min-height:0;padding-block:6px}}
+.setup #items.pair li.choice{grid-column:1/-1}
 .setup h1{font-size:clamp(26px,5vw,40px)}
 #items li.choice>div:not(.choices){flex:0 0 200px}#items .choices{display:flex;gap:6px}
 #items .choices button{flex:1 1 0;min-width:0;padding-inline:2px;font-size:16px}
@@ -69,16 +70,16 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 .title header div{display:contents}
 .title h1{grid-area:logo;height:clamp(96px,30vh,230px);background:url(img/logo.webp) left center/contain no-repeat;color:#0000;font-size:0!important}
 .title #menutext{grid-area:note;color:#cfeaf5;font-size:16px;margin:10px 0 14px 6px}
-.title #items{grid-area:list;grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;margin:0;padding:0 0 4px 6px;overflow:visible}
-.title #items li{grid-column:span 3;background:none;padding:0}
-.title #items li.small{grid-column:span 1}
+.title #items{grid-area:list;grid-template-columns:repeat(6,minmax(0,1fr));max-height:none;margin:0;padding:0 0 4px 6px;overflow:visible}
+.title #items li{grid-column:span 6;background:none;padding:0}
+.title #items li.half{grid-column:span 3}.title #items li.small{grid-column:span 2}
 .title #items button{width:100%;min-height:58px;padding:11px 18px 8px;border-radius:18px;text-align:left;font-size:22px;white-space:normal}
 .title #items button small{font-size:14px;font-weight:600;color:inherit;opacity:.8;margin-top:2px}
 .title #items li.small button{min-height:48px;text-align:center;font-size:17px;padding:12px 8px 9px}
 .title #hero{display:block;grid-area:hero;position:static;align-self:center;justify-self:center;width:100%;height:min(88vh,780px);object-fit:contain;animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 14px 26px #02122a90)}
 @keyframes bob{50%{transform:translateY(-14px) rotate(-1.2deg)}}
 @media(orientation:landscape) and (max-height:440px){#menu.title{grid-template-columns:minmax(0,54%) minmax(0,1fr)}.title #menutext:not(.told){display:none}.title #menutext{margin:4px 0 0 6px;font-size:14px}
-.title h1{height:clamp(76px,30vh,130px)}.title #items{margin-top:8px;grid-template-columns:repeat(6,minmax(0,1fr))}.title #items li.small{grid-column:span 2}.title #items li:not(.small):not(:first-child),.title #items li:first-child:not(:has(+.small)){grid-column:span 3}.title #items li:first-child:has(+.small){grid-column:span 6}
+.title h1{height:clamp(76px,30vh,130px)}.title #items{margin-top:8px}
 .title #items button{font-size:19px;padding-inline:12px}.title #items button small{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.title #items li.small button{min-height:44px;padding-inline:4px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.title #hero{animation:none}}
 @media(max-width:760px){.badge{padding-inline:9px;font-size:15px}.row button{padding-inline:11px;font-size:16px}#setup{font-size:11px}}
@@ -110,6 +111,6 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 </section>
 <div id="load"><img src="img/icon-192.png" alt="Deep Sea Tower Defence" width="150" height="150" style="border-radius:32px;margin:auto"><progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js?v=0.12.0"></script>
+<script type="module" src="game.js?v=0.13.0"></script>
 </body>
 </html>

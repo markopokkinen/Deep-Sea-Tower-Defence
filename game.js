@@ -201,17 +201,17 @@ function menu() {
   const [head, ...rows] = text.split('\n').map(r => r.split('\t')), [id, title, note, closable, close, footer] = head, list = $('items');
   const side = id === 'build' || id === 'tower', fresh = id !== menuId, scroll = id === menuId ? list.scrollTop : 0, focus = document.activeElement?.dataset?.id;
   menuId = id;
-  box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records'].includes(id) ? ' short' : '');
+  box.className = (side ? 'side' : id === 'main' ? 'full title' : ['setup', 'bonus', 'daily', 'records', 'career'].includes(id) ? 'full setup' : 'full') + (['main', 'pause', 'settings', 'reset', 'info', 'setup', 'end', 'bonus', 'daily', 'records', 'career'].includes(id) ? ' short' : '');
   set($('title'), title); set($('version'), footer); menuNote = note.replace('\v', '\n'); $('close').hidden = !closable; set($('close'), close);
   document.documentElement.lang = $('shop').textContent === 'Shop' ? 'en' : 'fi';
-  list.classList.toggle('pair', id === 'daily' || id === 'bonus');
+  list.classList.toggle('pair', id === 'daily' || id === 'bonus' || id === 'career');
   list.replaceChildren(...rows.map(([key, name, about, button, enabled, done, color, picture, choices, chosen, warning]) => {
     const li = document.createElement('li'), text = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
     if (id === 'main') { // aloitussivulla koko rivi on yksi painike
-      const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], small = !['resume', 'next', 'levels'].includes(key);
+      const b = document.createElement('button'), detail = document.createElement('small'), first = key === rows[0][0], half = ['career', 'levels'].includes(key), small = !half && !/^(resume|next|playcareer)/.test(key);
       b.dataset.id = key; b.textContent = name; b.className = first ? '' : 'quiet';
       if (!small) { detail.textContent = about; b.append(detail); }
-      li.className = small ? 'small' : ''; li.append(b);
+      li.className = small ? 'small' : half ? 'half' : ''; li.append(b);
       return li;
     }
     const pic = document.createElement(+picture >= 0 ? 'img' : 'i');
@@ -231,7 +231,7 @@ function menu() {
     }
     if (!button) return li;
     const end = document.createElement(done ? 'span' : 'button'); end.textContent = button;
-    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|opentower|openmod|play|resume|next|levels)/.test(key)) end.className = 'quiet'; }
+    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|opentower|openmod|play|playcareer|resume|next|levels)/.test(key)) end.className = 'quiet'; }
     li.append(end);
     return li;
   }));
