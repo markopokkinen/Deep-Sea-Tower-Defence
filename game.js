@@ -188,9 +188,9 @@ function icon(id) {
 const set = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 let shownMenu = -1, menuId = '', menuNote = '';
 function hud() {
-  const [lives, money, coins, wave, speed, low, go, hint, shop, pause, sound, tune, setup] = Host.Texts().split('\n');
+  const [lives, money, coins, wave, speed, low, go, hint, shop, pause, sound, tune, setup, hero] = Host.Texts().split('\n');
   set($('lives'), lives); $('lives').classList.toggle('low', !!low); set($('money'), money); set($('coins'), coins); set($('wavenow'), wave); set($('setup'), setup);
-  set($('speed'), speed); set($('shop'), shop); set($('pause'), pause); audible = !!sound; music(tune); set($('hint'), hint); $('go').hidden = !go; set($('go'), go);
+  set($('speed'), speed); set($('shop'), shop); set($('pause'), pause); audible = !!sound; music(tune); set($('hint'), hint); $('heroes').hidden = !hero || !$('menu').hidden; set($('heroes'), hero); $('go').hidden = !go; set($('go'), go);
   const told = $('hud').hidden && !!hint; // koko ruudun sivulla ilmoitus näkyy otsikon alla
   set($('menutext'), told ? hint : menuNote); $('menutext').hidden = !told && !menuNote; $('menutext').classList.toggle('told', told);
 }
@@ -231,7 +231,7 @@ function menu() {
     }
     if (!button) return li;
     const end = document.createElement(done ? 'span' : 'button'); end.textContent = button;
-    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|opentower|openmod|play|playcareer|resume|next|levels)/.test(key)) end.className = 'quiet'; }
+    if (!done) { end.dataset.id = key; end.setAttribute('aria-disabled', !enabled); if (!/^(bonus|playdaily|build|levelup|install|buytower|buymod|buyweapon|equip|opentower|openmod|play|playcareer|resume|next|levels)/.test(key)) end.className = 'quiet'; }
     li.append(end);
     return li;
   }));
@@ -243,6 +243,7 @@ $('items').addEventListener('click', e => { const b = e.target.closest('button')
 $('close').onclick = () => Host.Press('close');
 $('go').onclick = () => Host.Wave();
 $('speed').onclick = () => Host.Speed();
+$('heroes').onclick = () => Host.Hero();
 $('pause').onclick = () => Host.Pause();
 $('shop').onclick = () => Host.Shop();
 

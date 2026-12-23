@@ -30,7 +30,7 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #b9802a}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 button.quiet{background:#0f4562;color:var(--ink);box-shadow:0 3px 0 #052a40}
 .row button{min-height:44px;margin-top:-4px}
-#go{align-self:flex-end;font-size:19px;min-height:52px;padding:14px 24px 11px}
+#foot{display:flex;justify-content:space-between;align-items:end}#heroes{font-size:19px;min-height:52px;padding:14px 24px 11px}#go{margin-left:auto;font-size:19px;min-height:52px;padding:14px 24px 11px}
 #menu{position:fixed;background:#05213af2;display:flex;flex-direction:column;gap:10px}
 #menu.side{background:#05213a;top:0;right:0;bottom:0;width:min(390px,100%);padding:var(--t) var(--r) 0 16px}
 #menu.full{inset:0;padding:var(--t) var(--r) 0 var(--l);background:#05213ae0}
@@ -101,7 +101,7 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
     <div class="badge" id="wave"><span id="wavenow"></span><small id="setup"></small></div><button class="quiet" id="speed" aria-label="Nopeus / Speed"></button><button class="quiet" id="shop"></button><button class="quiet" id="pause"></button>
   </div>
   <div id="hint" role="status"></div>
-  <button id="go"></button>
+  <div id="foot"><button class="quiet" id="heroes"></button><button id="go"></button></div>
 </div>
 <section id="menu" hidden>
   <header><div><h1 id="title"></h1><p id="menutext"></p></div><button class="quiet" id="close"></button></header>
@@ -111,6 +111,6 @@ h1{font-weight:800;font-size:27px;line-height:1.1}
 </section>
 <div id="load"><img src="img/icon-192.png" alt="Deep Sea Tower Defence" width="150" height="150" style="border-radius:32px;margin:auto"><progress id="bar" max="1" value="0"></progress></div>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="game.js?v=0.13.0"></script>
+<script type="module" src="game.js?v=0.14.0"></script>
 </body>
 </html>
